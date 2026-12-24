@@ -11,8 +11,8 @@ android {
         applicationId = "com.lab.batterydrain"
         minSdk = 26
         targetSdk = 28 // 内部工具：较低的目标版本对后台运行的限制更少
-        versionCode = 2
-        versionName = "1.1"
+        versionCode = 3
+        versionName = "1.2"
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17

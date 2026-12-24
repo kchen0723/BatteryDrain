@@ -24,7 +24,11 @@ class MainActivity : Activity() {
     private val refresh = object : Runnable {
         override fun run() {
             val b = DrainService.readBattery(this@MainActivity)
-            val state = if (DrainService.running) "运行中" else "未运行"
+            val state = when {
+                !DrainService.running -> "未运行"
+                DrainService.pausedHot -> "过热暂停中，降温后自动继续"
+                else -> "运行中"
+            }
             status.text = "$state\n电量 ${b.level}%   电池 ${b.tempC ?: "?"}°C"
             button.text = if (DrainService.running) "停止" else "开始"
             handler.postDelayed(this, 1000)

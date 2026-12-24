@@ -41,6 +41,7 @@ class DrainService : Service() {
         startForeground(1, buildNotification())
         active = true
         running = true
+        pausedHot = false
 
         power = getSystemService(PowerManager::class.java)
         wakeLock = power.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "batterydrain:load")
@@ -82,11 +83,13 @@ class DrainService : Service() {
                 val temp = battery.tempC ?: Float.MAX_VALUE
                 val state = when {
                     temp >= STOP_TEMP_C -> "STOPPED_HOT"
-                    temp >= REDUCE_TEMP_C || (cpu.paused && temp > RESUME_TEMP_C) -> "REDUCED"
+                    temp >= PAUSE_TEMP_C -> "PAUSED"
                     else -> "FULL"
                 }
-                cpu.paused = state != "FULL" // 降载：停 CPU，保留 GPU 和屏幕
-                gpu.paused = state == "STOPPED_HOT"
+                // 过热时 CPU 和 GPU 一起暂停，低于暂停温度后自动继续
+                pausedHot = state != "FULL"
+                cpu.paused = pausedHot
+                gpu.paused = pausedHot
 
                 val screenOn = power.isInteractive
                 val line = "${timeFormat.format(Date())},${battery.level},${battery.tempC ?: ""}," +
@@ -150,13 +153,14 @@ class DrainService : Service() {
 
     companion object {
         // 温度阈值：请按电池规格书调整
-        const val REDUCE_TEMP_C = 42f
-        const val RESUME_TEMP_C = 40f
-        const val STOP_TEMP_C = 43f
+        const val PAUSE_TEMP_C = 43f // 达到时暂停 CPU 和 GPU，低于时自动继续
+        const val STOP_TEMP_C = 46f  // 达到时彻底停止，需手动重新开始
 
         const val ACTION_STOP = "com.lab.batterydrain.STOP"
 
         @Volatile var running = false
+            private set
+        @Volatile var pausedHot = false
             private set
 
         fun readBattery(context: Context): Battery {
