@@ -150,9 +150,9 @@ class DrainService : Service() {
 
     companion object {
         // 温度阈值：请按电池规格书调整
-        const val REDUCE_TEMP_C = 45f
-        const val RESUME_TEMP_C = 42f
-        const val STOP_TEMP_C = 50f
+        const val REDUCE_TEMP_C = 42f
+        const val RESUME_TEMP_C = 40f
+        const val STOP_TEMP_C = 43f
 
         const val ACTION_STOP = "com.lab.batterydrain.STOP"
 
